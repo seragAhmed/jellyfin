@@ -603,9 +603,13 @@ namespace MediaBrowser.MediaEncoding.Subtitles
             {
                 var inputPath = _mediaEncoder.GetInputArgument(mksFile, mediaSource);
                 var outputStreams = new Dictionary<string, MediaStream>();
+
+                // An MKS file can start later than the video it belongs to. Keep its timestamps,
+                // otherwise ffmpeg rebases them to zero and every subtitle is shown too early.
+                // MKS files hold no video, so -copyts does not slow the extraction down.
                 var args = string.Format(
                     CultureInfo.InvariantCulture,
-                    "-y -i {0}",
+                    "-y -i {0} -copyts",
                     inputPath);
 
                 foreach (var subtitleStream in subtitleStreams)
